@@ -1,0 +1,255 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Hardened Global Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateId(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // ---- Validation Blueprints (verbatim from firebase-blueprint.json) ----
+    function isValidUserProfile(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() <= 80
+        && data.email is string
+        && data.email.size() <= 160
+        && data.themePreference is string
+        && data.themePreference in ['light', 'dark', 'system']
+        && data.vibeId is string
+        && data.vibeId.size() >= 1
+        && data.vibeId.size() <= 40
+        && data.vibeId.matches('^[a-z0-9\\-]+$')
+        && data.fontScale is string
+        && data.fontScale in ['compact', 'comfortable', 'spacious']
+        && data.showTexture is bool
+        && data.starterSeeded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDiaryEntry(data, userId, entryId) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.date is string
+        && isValidDateId(data.date)
+        && data.date == entryId
+        && data.title is string
+        && data.title.size() <= 140
+        && data.content is string
+        && data.content.size() <= 20000
+        && data.gratitude is string
+        && data.gratitude.size() <= 400
+        && data.mood is string
+        && data.mood in ['', 'calm', 'grateful', 'energized', 'quiet', 'tired', 'heavy']
+        && data.energy is int
+        && data.energy >= 0
+        && data.energy <= 5
+        && data.wordCount is int
+        && data.wordCount >= 0
+        && data.wordCount <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHabit(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.category is string
+        && data.category in ['mind', 'body', 'craft', 'rest', 'care']
+        && data.targetCount is int
+        && data.targetCount >= 1
+        && data.targetCount <= 50
+        && data.unit is string
+        && data.unit.size() <= 24
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 1000
+        && data.archived is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHabitLog(data, userId, logId) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.date is string
+        && isValidDateId(data.date)
+        && data.habitId is string
+        && isValidId(data.habitId)
+        && logId == data.date + '_' + data.habitId
+        && data.count is int
+        && data.count >= 0
+        && data.count <= 100
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- User Profile (strict PII isolation) ----
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll(['ownerId', 'displayName', 'email', 'themePreference', 'vibeId', 'fontScale', 'showTexture', 'starterSeeded', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'displayName', 'email', 'themePreference', 'vibeId', 'fontScale', 'showTexture', 'starterSeeded', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'themePreference', 'vibeId', 'fontScale', 'showTexture', 'starterSeeded', 'updatedAt'])
+        );
+
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+
+      // ---- Diary Entries ----
+      match /entries/{entryId} {
+        allow get: if isVerified() && isValidId(userId) && isValidDateId(entryId) && isOwner(userId);
+        allow list: if isVerified() && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidDateId(entryId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'date', 'title', 'content', 'gratitude', 'mood', 'energy', 'wordCount', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'date', 'title', 'content', 'gratitude', 'mood', 'energy', 'wordCount', 'createdAt', 'updatedAt'])
+          && isValidDiaryEntry(incoming(), userId, entryId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidDateId(entryId)
+          && isOwner(userId)
+          && isValidDiaryEntry(incoming(), userId, entryId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'gratitude', 'mood', 'energy', 'wordCount', 'updatedAt'])
+          );
+
+        allow delete: if isVerified() && isValidId(userId) && isValidDateId(entryId) && isOwner(userId);
+      }
+
+      // ---- Habits ----
+      match /habits/{habitId} {
+        allow get: if isVerified() && isValidId(userId) && isValidId(habitId) && isOwner(userId);
+        allow list: if isVerified() && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(habitId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'name', 'category', 'targetCount', 'unit', 'sortOrder', 'archived', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'name', 'category', 'targetCount', 'unit', 'sortOrder', 'archived', 'createdAt', 'updatedAt'])
+          && isValidHabit(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(habitId)
+          && isOwner(userId)
+          && isValidHabit(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'targetCount', 'unit', 'sortOrder', 'archived', 'updatedAt'])
+          );
+
+        allow delete: if isVerified() && isValidId(userId) && isValidId(habitId) && isOwner(userId);
+      }
+
+      // ---- Habit Logs (Master Gate verifies parent habit exists) ----
+      match /habitLogs/{logId} {
+        allow get: if isVerified() && isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isVerified() && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(logId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'date', 'habitId', 'count', 'completed', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'date', 'habitId', 'count', 'completed', 'createdAt', 'updatedAt'])
+          && isValidHabitLog(incoming(), userId, logId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/habits/$(incoming().habitId));
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(logId)
+          && isOwner(userId)
+          && isValidHabitLog(incoming(), userId, logId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().date == existing().date
+          && incoming().habitId == existing().habitId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['count', 'completed', 'updatedAt'])
+          );
+
+        allow delete: if isVerified() && isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+    }
+  }
+}

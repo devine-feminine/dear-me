@@ -1,0 +1,6 @@
+{
+  "name": "Daybook",
+  "description": "A calm, free personal diary and daily habit tracker that adapts naturally across phone, tablet, and laptop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

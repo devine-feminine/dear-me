@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="coverClip">
+      <path d="M116 96C116 80.536 128.536 68 144 68H372C402.928 68 428 93.072 428 124V388C428 418.928 402.928 444 372 444H144C128.536 444 116 431.464 116 416V96Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Soft blush full-bleed icon background -->
+  <rect width="512" height="512" fill="#f7e6ec" />
+
+  <!-- Grounded soft shadow -->
+  <rect x="120" y="78" width="312" height="378" rx="48" fill="#452430" fill-opacity="0.1" />
+
+  <g clip-path="url(#coverClip)">
+    <!-- Solid blush hardcover -->
+    <rect x="116" y="68" width="312" height="376" fill="#edd1db" />
+
+    <!-- Left vintage printed page strip -->
+    <rect x="116" y="68" width="122" height="376" fill="#fffafb" />
+
+    <!-- Subtle blush watercolor touches -->
+    <circle cx="162" cy="182" r="46" fill="#c96f8f" fill-opacity="0.16" />
+    <circle cx="182" cy="326" r="42" fill="#c96f8f" fill-opacity="0.14" />
+
+    <!-- Heading & printed lines -->
+    <rect x="136" y="98" width="76" height="16" rx="4" fill="#452430" fill-opacity="0.72" />
+    <g stroke="#452430" stroke-opacity="0.4" stroke-width="6.5" stroke-linecap="round">
+      <line x1="136" y1="134" x2="212" y2="134" />
+      <line x1="136" y1="156" x2="206" y2="156" />
+      <line x1="136" y1="178" x2="214" y2="178" />
+      <line x1="136" y1="200" x2="202" y2="200" />
+      <line x1="136" y1="222" x2="212" y2="222" />
+      <line x1="136" y1="244" x2="208" y2="244" />
+      <line x1="136" y1="266" x2="214" y2="266" />
+      <line x1="136" y1="288" x2="198" y2="288" />
+      <line x1="136" y1="310" x2="212" y2="310" />
+      <line x1="136" y1="332" x2="208" y2="332" />
+      <line x1="136" y1="354" x2="214" y2="354" />
+      <line x1="136" y1="376" x2="200" y2="376" />
+      <line x1="136" y1="398" x2="210" y2="398" />
+      <line x1="136" y1="418" x2="192" y2="418" />
+    </g>
+
+    <!-- Spine crease -->
+    <rect x="116" y="68" width="12" height="376" fill="#452430" fill-opacity="0.09" />
+
+    <!-- Vertical scalloped lace trim -->
+    <path
+      d="M206 68H256C271 77 271 95 256 104C271 113 271 131 256 140C271 149 271 167 256 176C271 185 271 203 256 212C271 221 271 239 256 248C271 257 271 275 256 284C271 293 271 311 256 320C271 329 271 347 256 356C271 365 271 383 256 392C271 401 271 419 256 428C271 434 266 441 256 444H206V68Z"
+      fill="#fffdf9"
+      stroke="#452430"
+      stroke-opacity="0.18"
+      stroke-width="3"
+    />
+
+    <!-- Delicate lace eyelet dots -->
+    <g fill="#b84b70" fill-opacity="0.34">
+      <circle cx="228" cy="94" r="5" />
+      <circle cx="228" cy="130" r="5" />
+      <circle cx="228" cy="166" r="5" />
+      <circle cx="228" cy="202" r="5" />
+      <circle cx="228" cy="238" r="5" />
+      <circle cx="228" cy="286" r="5" />
+      <circle cx="228" cy="322" r="5" />
+      <circle cx="228" cy="358" r="5" />
+      <circle cx="228" cy="394" r="5" />
+      <circle cx="228" cy="426" r="5" />
+    </g>
+
+    <!-- Stitched seam -->
+    <line x1="244" y1="68" x2="244" y2="444" stroke="#b84b70" stroke-opacity="0.28" stroke-width="3.5" stroke-dasharray="9 9" />
+
+    <!-- Right vertical elastic band -->
+    <rect x="378" y="68" width="28" height="376" fill="#fffdf9" fill-opacity="0.92" />
+    <line x1="378" y1="68" x2="378" y2="444" stroke="#452430" stroke-opacity="0.16" stroke-width="3" />
+    <line x1="406" y1="68" x2="406" y2="444" stroke="#452430" stroke-opacity="0.12" stroke-width="3" />
+  </g>
+
+  <!-- Crisp outer cover outline -->
+  <path
+    d="M116 96C116 80.536 128.536 68 144 68H372C402.928 68 428 93.072 428 124V388C428 418.928 402.928 444 372 444H144C128.536 444 116 431.464 116 416V96Z"
+    stroke="#452430"
+    stroke-opacity="0.2"
+    stroke-width="6"
+    fill="none"
+  />
+
+  <!-- Satin ribbon bow -->
+  <g>
+    <path d="M250 256L205 314L227 308L233 328L258 266Z" fill="#fcecf2" stroke="#b84b70" stroke-width="7.5" stroke-linejoin="round" />
+    <path d="M268 256L313 314L291 308L285 328L260 266Z" fill="#fcecf2" stroke="#b84b70" stroke-width="7.5" stroke-linejoin="round" />
+    <path d="M253 252C228 225 193 227 196 252C198 276 232 273 253 252Z" fill="#fcecf2" stroke="#b84b70" stroke-width="8" stroke-linejoin="round" />
+    <path d="M265 252C290 225 325 227 322 252C320 276 286 273 265 252Z" fill="#fcecf2" stroke="#b84b70" stroke-width="8" stroke-linejoin="round" />
+    <rect x="247" y="240" width="24" height="24" rx="9" fill="#b84b70" stroke="#b84b70" stroke-width="4" />
+  </g>
+</svg>

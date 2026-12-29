@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: var(--db-display-font, "Fraunces", Georgia, serif);
+  --font-sans: var(--db-body-font, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-db-canvas: var(--db-canvas);
+  --color-db-paper: var(--db-paper);
+  --color-db-ink: var(--db-ink);
+  --color-db-muted: var(--db-muted);
+  --color-db-hairline: var(--db-hairline);
+  --color-db-accent: var(--db-accent);
+  --color-db-accent-ink: var(--db-accent-ink);
+  --color-db-accent-soft: var(--db-accent-soft);
+  --color-db-accent-hover: var(--db-accent-hover);
+}
+
+:root {
+  --db-canvas: #f5f6f3;
+  --db-paper: #ffffff;
+  --db-ink: #19201c;
+  --db-muted: #5a655e;
+  --db-hairline: #e2e6e1;
+  --db-accent: #2a5748;
+  --db-accent-ink: #ffffff;
+  --db-accent-soft: #e6efeb;
+  --db-accent-hover: #214539;
+  --db-radius-card: 1.5rem;
+  --db-radius-control: 0.75rem;
+  --db-display-font: "Fraunces", Georgia, serif;
+  --db-body-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--db-canvas);
+    color: var(--db-ink);
+    font-size: 16px;
+  }
+
+  html[data-font-scale='compact'] {
+    font-size: 14.5px;
+  }
+
+  html[data-font-scale='comfortable'] {
+    font-size: 16px;
+  }
+
+  html[data-font-scale='spacious'] {
+    font-size: 17.5px;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    font-size: clamp(0.9375rem, 0.9rem + 0.18vw, 1rem);
+    line-height: 1.6;
+    background-color: var(--db-canvas);
+    color: var(--db-ink);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  /* Subtle, calm, vibe-authentic background textures */
+  html[data-texture='dots'] body {
+    background-image: radial-gradient(color-mix(in srgb, var(--db-ink) 9%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  html[data-texture='grid'] body {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--db-accent) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--db-accent) 9%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  html[data-texture='gingham'] body {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--db-accent) 6.5%, transparent) 50%, transparent 50%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--db-accent) 6.5%, transparent) 50%, transparent 50%);
+    background-size: 40px 40px;
+  }
+
+  html[data-texture='lines'] body {
+    background-image: linear-gradient(
+      to bottom,
+      transparent 31px,
+      color-mix(in srgb, var(--db-ink) 7%, transparent) 32px
+    );
+    background-size: 100% 32px;
+  }
+
+  html[data-texture='stars'] body {
+    background-image:
+      radial-gradient(color-mix(in srgb, var(--db-accent) 32%, transparent) 1.2px, transparent 1.2px),
+      radial-gradient(color-mix(in srgb, var(--db-ink) 14%, transparent) 1px, transparent 1px);
+    background-size: 96px 96px, 52px 52px;
+    background-position: 12px 18px, 34px 40px;
+  }
+
+  html[data-texture='glow'] body {
+    background-image:
+      radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--db-accent) 12%, transparent), transparent 44%),
+      radial-gradient(circle at 88% 85%, color-mix(in srgb, var(--db-accent) 10%, transparent), transparent 42%);
+    background-attachment: fixed;
+  }
+
+  html[data-texture='stripes'] body {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 16px,
+      color-mix(in srgb, var(--db-accent) 4.5%, transparent) 16px,
+      color-mix(in srgb, var(--db-accent) 4.5%, transparent) 32px
+    );
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .rounded-db-card {
+    border-radius: var(--db-radius-card);
+  }
+
+  .rounded-db-control {
+    border-radius: var(--db-radius-control);
+  }
+
+  /* Fluid adaptive heading scales across phone, tablet, and laptop */
+  .text-fluid-greeting {
+    font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .text-fluid-hero {
+    font-size: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .text-fluid-title {
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Calm scrollbar */
+  .calm-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--db-muted) 30%, transparent) transparent;
+  }
+
+  .calm-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .calm-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .calm-scroll::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--db-muted) 30%, transparent);
+    border-radius: 9999px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes dialogFadeIn {
+  from {
+    transform: scale(0.97) translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dialog-in {
+  animation: dialogFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private owner profile and preferences for a Daybook user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Display name shown in the user greeting."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Private email address visible strictly to the owner."
+        },
+        "themePreference": {
+          "type": "string",
+          "enum": ["light", "dark", "system"],
+          "description": "Preferred color theme."
+        },
+        "vibeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Selected aesthetic vibe preset ID."
+        },
+        "fontScale": {
+          "type": "string",
+          "enum": ["compact", "comfortable", "spacious"],
+          "description": "Preferred reading font size comfort."
+        },
+        "showTexture": {
+          "type": "boolean",
+          "description": "Whether subtle vibe background textures are visible."
+        },
+        "starterSeeded": {
+          "type": "boolean",
+          "description": "Whether starter habits have been added."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "themePreference",
+        "vibeId",
+        "fontScale",
+        "showTexture",
+        "starterSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "A single private daily diary entry keyed by calendar date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO calendar date YYYY-MM-DD."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional short title for the day."
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "Freeform diary prose."
+        },
+        "gratitude": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional one-line gratitude reflection."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["", "calm", "grateful", "energized", "quiet", "tired", "heavy"],
+          "description": "Self-reported mood for the day."
+        },
+        "energy": {
+          "type": "integer",
+          "description": "Energy level from 0 (unset) to 5."
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Word count of content."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "title",
+        "content",
+        "gratitude",
+        "mood",
+        "energy",
+        "wordCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A user-defined daily habit to track calmly.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Habit label."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["mind", "body", "craft", "rest", "care"],
+          "description": "Gentle category grouping."
+        },
+        "targetCount": {
+          "type": "integer",
+          "description": "Daily target count (1 for simple check-off, up to 50)."
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Optional unit label (e.g. glasses, mins, pages)."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display order index."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Soft archive flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "category",
+        "targetCount",
+        "unit",
+        "sortOrder",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Daily completion record for a single habit on a specific date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO calendar date YYYY-MM-DD."
+        },
+        "habitId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID of the parent habit."
+        },
+        "count": {
+          "type": "integer",
+          "description": "Recorded count for the day (0 to 100)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the habit met its target for the day."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "habitId",
+        "count",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences, strictly accessible only by the owner."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Private daily diary entries keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "Private user-defined daily habits."
+    },
+    "/users/{userId}/habitLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HabitLog" },
+      "description": "Private daily habit completion logs keyed by {YYYY-MM-DD}_{habitId}."
+    }
+  }
+}
